@@ -2,9 +2,18 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
-const dbPath = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'concejales.db');
+const defaultDbPath = path.join(__dirname, '..', 'data', 'concejales.db');
+let dbPath = process.env.DB_PATH || defaultDbPath;
 const dataDir = path.dirname(dbPath);
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+try {
+  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+} catch (err) {
+  // DB_PATH from Railway env is not accessible locally — fall back to local data dir
+  console.warn(`[db] No se pudo acceder a "${dataDir}", usando ruta local.`);
+  dbPath = defaultDbPath;
+  const localDir = path.dirname(dbPath);
+  if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
+}
 
 const db = new Database(dbPath);
 
