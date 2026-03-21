@@ -11,10 +11,15 @@ const fs = require('fs');
 const db = require('./db');
 
 // Auto-seed if no users exist
+const dbPathUsed = process.env.DB_PATH || 'data/concejales.db (local)';
 const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get();
+console.log(`[db] Ruta: ${dbPathUsed} | Usuarios en DB: ${userCount.count}`);
 if (userCount.count === 0) {
-  console.log('[seed] No hay usuarios en la DB. Ejecutando seed automático...');
+  console.log('[seed] No hay usuarios. Ejecutando seed automático...');
   require('./seed');
+} else {
+  const users = db.prepare('SELECT username FROM users').all();
+  console.log('[db] Usuarios encontrados:', users.map(u => u.username).join(', '));
 }
 
 const authRoutes = require('./routes/auth');
