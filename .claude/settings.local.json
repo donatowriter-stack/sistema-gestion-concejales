@@ -5,7 +5,8 @@
       "Bash(node server/seed.js)",
       "Bash(timeout 5 node server/index.js)",
       "mcp__Claude_Preview__preview_start",
-      "Bash(xargs kill:*)"
+      "Bash(xargs kill:*)",
+      "Bash(npm run:*)"
     ]
   }
 }
