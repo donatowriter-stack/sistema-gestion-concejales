@@ -8,7 +8,14 @@ const path = require('path');
 const fs = require('fs');
 
 // Initialize DB on startup
-require('./db');
+const db = require('./db');
+
+// Auto-seed if no users exist
+const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get();
+if (userCount.count === 0) {
+  console.log('[seed] No hay usuarios en la DB. Ejecutando seed automático...');
+  require('./seed');
+}
 
 const authRoutes = require('./routes/auth');
 const casesRoutes = require('./routes/cases');
